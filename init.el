@@ -243,20 +243,20 @@
         howdoyou i3wm-config-mode ibuffer-projectile ibuffer-vc
         imenu-list importmagic json-mode json-reformat keyfreq
         ligature lsp-ivy lsp-pyright lsp-ui magic-latex-buffer
-        magit-popup magit-stats md4rd minibar mixed-pitch multi-vterm
-        neato-graph-bar neotree nerd-icons-completion nerd-icons-dired
-        nerd-icons-ibuffer nerd-icons-ivy-rich nov nyan-mode
-        objc-font-lock obsidian occurx-mode openwith org-autolist
-        org-bullets org-present org-re-reveal org-table-highlight
-        org-tree-slide page-break-lines pdf-tools peep-dired
-        persp-gumshoe pip-requirements pretty-hydra proced-narrow
-        py-autopep8 pyvenv qml-mode rainbow-delimiters redacted rg
-        rich-minority ripgrep rust-mode selected-window-contrast
-        spell-fu string-utils swift-mode texfrag
-        trailing-newline-indicator treemacs-magit treemacs-nerd-icons
-        treemacs-perspective treemacs-projectile typescript-mode
-        ultra-scroll undo-tree vdiff-magit vlf vundo wgrep-ag
-        wgrep-deadgrep yasnippet yeetube ztree))
+        magit-popup magit-stats markdown-mode md4rd minibar
+        mixed-pitch multi-vterm neato-graph-bar neotree
+        nerd-icons-completion nerd-icons-dired nerd-icons-ibuffer
+        nerd-icons-ivy-rich nov nyan-mode objc-font-lock obsidian
+        occurx-mode openwith org-autolist org-bullets org-present
+        org-re-reveal org-table-highlight org-tree-slide
+        page-break-lines pdf-tools peep-dired persp-gumshoe
+        pip-requirements pretty-hydra proced-narrow py-autopep8 pyvenv
+        qml-mode rainbow-delimiters redacted rg rich-minority ripgrep
+        rust-mode selected-window-contrast spell-fu string-utils
+        swift-mode texfrag trailing-newline-indicator treemacs-magit
+        treemacs-nerd-icons treemacs-perspective treemacs-projectile
+        typescript-mode ultra-scroll undo-tree vdiff-magit vlf vundo
+        wgrep-ag wgrep-deadgrep yasnippet yeetube ztree))
  '(package-vc-selected-packages
    '((helm-ag :url "https://github.com/emacsattic/helm-ag.git"))))
 
@@ -1748,63 +1748,31 @@ That is, a string used to represent it on the tab bar."
 ;;==============================================================================
 ;; markdown
 ;;
-;; https://www.reddit.com/r/emacs/comments/10h9jf0/beautify_markdown_on_emacs/
+;; https://github.com/jrblevin/markdown-mode
 ;;==============================================================================
 
 (use-package markdown-mode
   :hook
   (markdown-mode . daftemacs/markdown-style)
+  :mode ("README\\.md\\'" . gfm-mode)
   :config
   (setq markdown-command "pandoc"
         markdown-enable-math t
         markdown-header-scaling t
         markdown-hide-urls t
         markdown-fontify-code-blocks-natively t
-        markdown-list-item-bullets '("•" "●" "◎" "○" "◆" "◇" "►"))
-
-  (defvar markdown-current-line '(0 . 0)
-    "(start . end) of current line in current buffer")
-  (make-variable-buffer-local 'markdown-current-line)
-
-  (defun markdown-unhide-current-line (limit)
-    "Font-lock function"
-    (let ((start (max (point) (car markdown-current-line)))
-          (end (min limit (cdr markdown-current-line))))
-      (when (< start end)
-        (remove-text-properties start end
-                                '(invisible t display "" composition ""))
-        (goto-char limit)
-        t)))
-
-  (defun markdown-refontify-on-linemove ()
-    "Post-command-hook"
-    (let* ((start (line-beginning-position))
-           (end (line-beginning-position 2))
-           (needs-update (not (equal start (car markdown-current-line)))))
-      (setq markdown-current-line (cons start end))
-      (when needs-update
-        (font-lock-fontify-block 4))))
-
-  (defun markdown-toggle-concealling ()
-    "Toggle markdown concealling"
-    (interactive)
-    (markdown-toggle-markup-hiding 'toggle)
-    (font-lock-add-keywords nil '((markdown-unhide-current-line)) t)
-    (add-hook 'post-command-hook #'markdown-refontify-on-linemove nil t))
-
+        markdown-list-indent-width 1
+        markdown-list-item-bullets '("●" "○" "◆" "◇" "►" "•" "."))
   (defun daftemacs/markdown-style ()
     (visual-line-mode)
     (abbrev-mode)
     (setq indent-tabs-mode t)
     (setq tab-width 4)
-    (texfrag-mode +1)
-    (markdown-toggle-concealling))
+    (texfrag-mode +1))
 
   ;; 'C-M-{' and 'C-M-}' are used for 'centaur-tabs'.
   (define-key markdown-mode-map (kbd "C-M-{") nil)
   (define-key markdown-mode-map (kbd "C-M-}") nil)
-
-  (define-key markdown-mode-map (kbd "C-c C-x C-c") 'markdown-toggle-concealling)
   :bind
   ("M-+" . markdown-backward-block)
   ("M-\"" . markdown-forward-block))
