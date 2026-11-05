@@ -234,17 +234,17 @@
         dap-mode dashboard deadgrep devdocs devdocs-browser diff-hl
         dir-treeview-themes dirvish disk-usage docker
         docker-compose-mode dockerfile-mode doom-modeline doom-themes
-        dumb-jump ein elfeed-tube-mpv elisp-demos exec-path-from-shell
-        filldent find-file-in-project fish-mode flash flx flycheck
-        focus fretboard fzf gnu-indent google-c-style
-        graphviz-dot-mode gt hackernews-modern haskell-mode helm-ag
-        helm-company helm-emoji helm-lsp helm-rg helpful
-        hide-mode-line highlight-indent-guides highlight-indentation
-        howdoyou i3wm-config-mode ibuffer-projectile ibuffer-vc
-        imenu-list importmagic json-mode json-reformat keyfreq
-        ligature lsp-ivy lsp-pyright lsp-ui magic-latex-buffer
-        magit-popup magit-stats markdown-mode md4rd minibar
-        mixed-pitch multi-vterm neato-graph-bar neotree
+        dumb-jump ein elfeed-tube-mpv elisp-demos emureader
+        exec-path-from-shell filldent find-file-in-project fish-mode
+        flash flx flycheck focus fretboard fzf gnu-indent
+        google-c-style graphviz-dot-mode gt hackernews-modern
+        haskell-mode helm-ag helm-company helm-emoji helm-lsp helm-rg
+        helpful hide-mode-line highlight-indent-guides
+        highlight-indentation howdoyou i3wm-config-mode
+        ibuffer-projectile ibuffer-vc imenu-list importmagic json-mode
+        json-reformat keyfreq ligature lsp-ivy lsp-pyright lsp-ui
+        magic-latex-buffer magit-popup magit-stats markdown-mode md4rd
+        minibar mixed-pitch multi-vterm neato-graph-bar neotree
         nerd-icons-completion nerd-icons-dired nerd-icons-ibuffer
         nerd-icons-ivy-rich nov nyan-mode objc-font-lock obsidian
         occurx-mode openwith org-autolist org-bullets org-present
@@ -3577,6 +3577,15 @@ If optional arg SILENT is non-nil, do not display progress messages."
   (add-hook 'pdf-tools-enabled-hook (lambda ()
                                       (pdf-view-fit-page-to-window)
                                       (pdf-isearch-batch-mode))))
+
+;;==============================================================================
+;; emureader
+;;
+;; pacman: sudo pacman -S mupdf mupdf-tools
+;; apt: sudo apt install mupdf mupdf-tools
+;;==============================================================================
+
+(use-package emureader)
 
 ;;==============================================================================
 ;; nov - EPUB file reader
