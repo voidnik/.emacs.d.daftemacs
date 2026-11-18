@@ -102,13 +102,18 @@
       ;;(set-face-attribute 'default nil :height 100 :family "Inconsolata")
       ;;(set-face-attribute 'default nil :height 95 :family "FreeMono")
       ;;(set-face-attribute 'default nil :height 115 :family "Ubuntu Mono")
+
       ;; variable-pitch
+      (if with-pgtk
+          (set-face-attribute 'variable-pitch nil :height 100 :family "JetBrains Mono")
+        (set-face-attribute 'variable-pitch nil :height 102 :family "JetBrains Mono"))
       ;;(if with-pgtk
       ;;    (set-face-attribute 'variable-pitch nil :height 100 :family "Input Sans Narrow")
       ;;  (set-face-attribute 'variable-pitch nil :height 102 :family "Input Sans Narrow"))
-      (if with-pgtk
-          (set-face-attribute 'variable-pitch nil :height 100 :family "Plus Jakarta Sans")
-        (set-face-attribute 'variable-pitch nil :height 102 :family "Plus Jakarta Sans"))
+      ;;(if with-pgtk
+      ;;    (set-face-attribute 'variable-pitch nil :height 100 :family "Plus Jakarta Sans")
+      ;;  (set-face-attribute 'variable-pitch nil :height 102 :family "Plus Jakarta Sans"))
+      ;;
       ))
    ((string-equal system-type "darwin") ;; Font path: ~/Library/Fonts
     (progn
@@ -124,9 +129,11 @@
       ;;(set-face-attribute 'default nil :height 115 :family "monospace")
       ;;(set-face-attribute 'default nil :height 115 :family "D2Coding")
       ;;(set-face-attribute 'default nil :height 125 :family "IBM 3270")
+
       ;; variable-pitch
+      (set-face-attribute 'variable-pitch nil :height 120 :family "JetBrains Mono")
       ;;(set-face-attribute 'variable-pitch nil :height 120 :family "Input Sans Narrow")
-      (set-face-attribute 'variable-pitch nil :height 120 :family "Plus Jakarta Sans")
+      ;;(set-face-attribute 'variable-pitch nil :height 120 :family "Plus Jakarta Sans")
       )))
 
   ;; To resolve the problem that cells of a table on Org mode containing Hangul are broken
