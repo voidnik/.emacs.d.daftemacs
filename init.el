@@ -3764,6 +3764,116 @@ If optional arg SILENT is non-nil, do not display progress messages."
   (mapc 'kill-buffer (delq (current-buffer) (buffer-list))))
 
 ;;==============================================================================
+;; Window Policy on Following Links
+;;
+;; The commands which follow a link open the target in another window: the
+;; default value of `org-link-frame-setup' is `find-file-other-window'.  So a
+;; click on a link always splits the frame.  The advice below replaces that
+;; choice with the following policy: pop up a new window only when the frame
+;; shows a single window, otherwise display the buffer in the selected window.
+;;==============================================================================
+
+(defun daftemacs/display-buffer-split-if-sole-window (buffer alist)
+  "Display BUFFER in a new window only when the frame is not split yet.
+When the frame already shows more than one window, BUFFER is displayed in the
+selected window instead of popping up a new window.  ALIST is the action alist
+passed by `display-buffer'.
+
+This is an action function for buffer display."
+  (if-let* ((window (and (one-window-p 'nomini)
+                         (split-window-sensibly (selected-window)))))
+      (window--display-buffer buffer window 'window alist)
+    ;; `display-buffer-same-window' refuses to use the selected window when
+    ;; ALIST asks for another one; the window configuration wins here.
+    (display-buffer-same-window buffer (assq-delete-all 'inhibit-same-window alist))))
+
+(defvar daftemacs-link-follow-commands
+  '(org-open-at-point             ; Org link: mouse-1/mouse-2 click, C-c C-l
+    org-agenda-open-link          ; Org link in an agenda buffer
+    push-button                   ; help cross-reference, Custom widget, ... click
+    widget-button-press           ; ... and its keyboard equivalent
+    Info-follow-nearest-node      ; Info reference: RET, mouse-1/mouse-2 click
+    markdown-follow-link-at-point ; Markdown link: mouse-2 click, C-c C-l
+    markdown-follow-thing-at-point)
+  "Commands which follow a link and therefore obey the window policy above.
+Add a command here when its link still splits windows undesirably; commands
+which are not defined yet are advised as soon as their package is loaded.
+
+Jumping to a search result is handled by the policy below.  Commands which
+list candidates -- `dired-mouse-find-file', `org-agenda-goto-mouse' -- are
+left out: their own buffer is meant to stay visible, unlike a hyperlink.")
+
+(defun daftemacs/around-link-follow-window-policy (original &rest arguments)
+  "Follow a link with ORIGINAL obeying `daftemacs/display-buffer-split-if-sole-window'."
+  (let ((inhibit-same-window nil)
+        (switch-to-buffer-obey-display-actions t)
+        (display-buffer-alist
+         (cons '(t daftemacs/display-buffer-split-if-sole-window)
+               display-buffer-alist)))
+    (apply original arguments)))
+
+(dolist (command daftemacs-link-follow-commands)
+  (advice-add command :around #'daftemacs/around-link-follow-window-policy))
+
+;;==============================================================================
+;; Window Policy on Search Results
+;;
+;; `compilation-goto-locus', the code behind a click on a grep/rg/Occur match,
+;; shows the match with (pop-to-buffer ... 'other-window) and `pop-up-windows'
+;; set, so clicking matches of different files pops up yet another window until
+;; the frame is filled.  The advice below keeps the search buffer visible,
+;; reuses a window which is already open and splits the frame only when it is
+;; not split yet, which limits it to two windows.
+;;==============================================================================
+
+(defun daftemacs/pick-reusable-window ()
+  "Return an existing window which may display another buffer, or nil.
+The selected window, the minibuffer and the windows dedicated to their buffer
+are no candidates."
+  (let ((window (get-lru-window nil nil t)))
+    (when (and (window-live-p window)
+               (not (window-dedicated-p window)))
+      window)))
+
+(defun daftemacs/display-buffer-at-most-two-windows (buffer alist)
+  "Display BUFFER without adding a third window to the frame.
+BUFFER is displayed in the window which shows it already, or in another
+existing window of the frame, or -- when the frame is not split yet -- in a new
+window.  ALIST is the action alist passed by `display-buffer'.
+
+This is an action function for buffer display."
+  (or (display-buffer-reuse-window buffer alist)
+      (let ((window (and (not (one-window-p 'nomini))
+                         (daftemacs/pick-reusable-window))))
+        (and window (window--display-buffer buffer window 'reuse alist)))
+      (let ((window (and (one-window-p 'nomini)
+                         (split-window-sensibly (selected-window)))))
+        (and window (window--display-buffer buffer window 'window alist)))
+      (display-buffer-same-window buffer (assq-delete-all 'inhibit-same-window alist))))
+
+(defvar daftemacs-search-result-commands
+  '(next-error                        ; next-error/previous-error of any mode
+    compile-goto-error                ; grep/rg/compile entry: RET
+    compile-mouse-goto-error          ; ... and mouse-1/mouse-2 click (an alias)
+    deadgrep-visit-result             ; deadgrep entry: RET
+    deadgrep-visit-result-other-window)
+  "Commands which jump to a search result and obey the window policy above.
+Like `daftemacs-link-follow-commands', commands of packages which are not
+loaded yet are advised as soon as they are defined.")
+
+(defun daftemacs/around-search-result-window-policy (original &rest arguments)
+  "Jump to a search result with ORIGINAL obeying
+`daftemacs/display-buffer-at-most-two-windows'."
+  (let ((switch-to-buffer-obey-display-actions t)
+        (display-buffer-alist
+         (cons '(t daftemacs/display-buffer-at-most-two-windows)
+               display-buffer-alist)))
+    (apply original arguments)))
+
+(dolist (command daftemacs-search-result-commands)
+  (advice-add command :around #'daftemacs/around-search-result-window-policy))
+
+;;==============================================================================
 ;; Window Resize
 ;;
 ;; https://www.emacswiki.org/emacs/WindowResize
