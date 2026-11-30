@@ -247,7 +247,7 @@
         company-fuzzy company-restclient company-statistics
         consult-gumshoe counsel-at-point counsel-projectile cuda-mode
         dap-mode dashboard deadgrep devdocs devdocs-browser diff-hl
-        dir-treeview-themes dirvish disk-usage docker
+        dim-line-numbers dir-treeview-themes dirvish disk-usage docker
         docker-compose-mode dockerfile-mode doom-modeline doom-themes
         dumb-jump ein elfeed-tube-mpv elisp-demos emureader
         exec-path-from-shell filldent find-file-in-project fish-mode
@@ -775,6 +775,16 @@ even when the file is larger than `large-file-warning-threshold'.")
 ;;==============================================================================
 
 (use-package redacted)
+
+;;==============================================================================
+;; dim-line-numbers
+;;
+;; https://github.com/mkleehammer/dim-line-numbers
+;;==============================================================================
+
+(use-package dim-line-numbers
+  :config
+  (dim-line-numbers-mode 1))
 
 ;;==============================================================================
 ;; doom-themes
