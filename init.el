@@ -255,7 +255,7 @@
         dap-mode dashboard deadgrep devdocs devdocs-browser diff-hl
         dim-line-numbers dir-treeview-themes dirvish disk-usage docker
         docker-compose-mode dockerfile-mode doom-modeline doom-themes
-        dumb-jump ein elfeed-tube-mpv elisp-demos emureader
+        dumb-jump ein elfeed-tube-mpv elisp-demos emeld emureader
         exec-path-from-shell filldent find-file-in-project fish-mode
         flash flx flycheck focus fretboard fzf gnu-indent
         google-c-style graphviz-dot-mode gt hackernews-modern
@@ -3477,6 +3477,15 @@ If optional arg SILENT is non-nil, do not display progress messages."
 ;;==============================================================================
 
 (use-package rich-minority)
+
+;;==============================================================================
+;; emeld
+;;
+;; https://github.com/captainflasmr/emeld
+;;==============================================================================
+
+(use-package emeld
+  :ensure t)
 
 ;;==============================================================================
 ;; ediff
