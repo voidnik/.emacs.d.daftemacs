@@ -139,15 +139,13 @@
 
   ;; To resolve the problem that cells of a table on Org mode containing Hangul are broken
   ;; https://crazia.tistory.com/entry/Emacs-24x-%EB%B2%84%EC%A0%BC-%ED%95%9C%EA%B8%80-%ED%8F%B0%ED%8A%B8-%EC%84%A4%EC%A0%95-orgmode-%EC%9D%98-%ED%95%9C%EA%B8%80-%ED%85%8C%EC%9D%B4%EB%B8%94-%EA%B9%A8%EC%A7%80%EC%A7%80-%EC%95%8A%EA%B2%8C-%EB%B3%B4%EC%9D%B4%EA%B8%B0
-  (set-fontset-font t 'hangul
-                    (font-spec :name "D2Coding")
-                    ;;(font-spec :name "NanumGothicCoding")
-                    )
+  (set-fontset-font t 'hangul (font-spec :name "D2Coding"))
+  ;;(set-fontset-font t 'hangul (font-spec :name "NanumGothicCoding"))
   (setq face-font-rescale-alist
         '((".*hiragino.*" . 1.2)
-          ("D2Coding" . 1.2307692307692308)
-          ;;("NanumGothicCoding" . 1.2307692307692308)
-          )))
+          ("D2Coding" . 1.2)
+          ("NanumGothicCoding" . 1.2)))
+  )
 
 (when (display-graphic-p)
   (setup-frame)
