@@ -268,26 +268,27 @@
         dumb-jump ein elfeed-tube-mpv elisp-demos emeld emureader
         exec-path-from-shell filldent find-file-in-project fish-mode
         flash flx flycheck focus fretboard fzf gnu-indent
-        google-c-style graphviz-dot-mode gt hackernews-modern
-        haskell-mode helm-ag helm-company helm-emoji helm-lsp helm-rg
-        helpful hide-mode-line highlight-indent-guides
-        highlight-indentation howdoyou i3wm-config-mode
-        ibuffer-projectile ibuffer-vc imenu-list importmagic json-mode
-        json-reformat keyfreq ligature lsp-ivy lsp-pyright lsp-ui
-        magic-latex-buffer magit-popup magit-stats markdown-mode md4rd
-        minibar mixed-pitch multi-vterm neato-graph-bar neotree
-        nerd-icons-completion nerd-icons-dired nerd-icons-ibuffer
-        nerd-icons-ivy-rich nov nyan-mode objc-font-lock obsidian
-        occurx-mode openwith org-autolist org-bullets org-present
-        org-re-reveal org-table-highlight org-tree-slide
-        page-break-lines pdf-tools peep-dired persp-gumshoe
-        pip-requirements pretty-hydra proced-narrow py-autopep8 pyvenv
-        qml-mode rainbow-delimiters redacted rg rich-minority ripgrep
-        rust-mode selected-window-contrast spell-fu string-utils
-        swift-mode texfrag trailing-newline-indicator treemacs-magit
-        treemacs-nerd-icons treemacs-perspective treemacs-projectile
-        typescript-mode ultra-scroll undo-tree vdiff-magit vlf vundo
-        wgrep-ag wgrep-deadgrep yasnippet yeetube ztree))
+        google-c-style gptel gptel-magit graphviz-dot-mode gt
+        hackernews-modern haskell-mode helm-ag helm-company helm-emoji
+        helm-lsp helm-rg helpful hide-mode-line
+        highlight-indent-guides highlight-indentation howdoyou
+        i3wm-config-mode ibuffer-projectile ibuffer-vc imenu-list
+        importmagic json-mode json-reformat keyfreq ligature lsp-ivy
+        lsp-pyright lsp-ui magic-latex-buffer magit-popup magit-stats
+        markdown-mode md4rd minibar mixed-pitch multi-vterm
+        neato-graph-bar neotree nerd-icons-completion nerd-icons-dired
+        nerd-icons-ibuffer nerd-icons-ivy-rich nov nyan-mode
+        objc-font-lock obsidian occurx-mode openwith org-autolist
+        org-bullets org-present org-re-reveal org-table-highlight
+        org-tree-slide page-break-lines pdf-tools peep-dired
+        persp-gumshoe pip-requirements pretty-hydra proced-narrow
+        py-autopep8 pyvenv qml-mode rainbow-delimiters redacted rg
+        rich-minority ripgrep rust-mode selected-window-contrast
+        spell-fu string-utils swift-mode texfrag
+        trailing-newline-indicator treemacs-magit treemacs-nerd-icons
+        treemacs-perspective treemacs-projectile typescript-mode
+        ultra-scroll undo-tree vdiff-magit vlf vundo wgrep-ag
+        wgrep-deadgrep yasnippet yeetube ztree))
  '(package-vc-selected-packages
    '((helm-ag :url "https://github.com/emacsattic/helm-ag.git"))))
 
@@ -4206,6 +4207,53 @@ loaded yet are advised as soon as they are defined.")
                     :engines (gt-google-engine)
                     :render (gt-overlay-render :type 'help-echo)))))
   (add-hook 'gt-buffer-render-init-hook #'visual-line-mode))
+
+;;==============================================================================
+;; gptel
+;;==============================================================================
+
+(use-package gptel
+  :demand t
+  :config
+  (defun daftemacs/gptel-read-key-from-file (path)
+    "Read the API key from the text file at PATH, trimming surrounding whitespace and newlines."
+    (let ((file (expand-file-name path)))
+      (unless (file-readable-p file)
+        (error "API key file not readable: %s" file))
+      (with-temp-buffer
+        (insert-file-contents file)
+        (string-trim (buffer-string)))))
+
+  (let ((api-key-fn (lambda ()
+                      (daftemacs/gptel-read-key-from-file "~/.daft-llm-api-key"))))
+    ;; Default backend for general chat (keep reasoning enabled)
+    (setq gptel-backend
+          (gptel-make-openai "LlamaStash"
+            :host "127.0.0.1:12731"
+            :protocol "http"
+            :endpoint "/v1/chat/completions"
+            :stream t
+            :key api-key-fn
+            :models '(halogen-qwen3.8-flash-next)))
+    (setq gptel-model 'halogen-qwen3.8-flash-next)
+
+    ;; Dedicated backend for gptel-magit (disable thinking)
+    (setq daftemacs/gptel-magit-backend
+          (gptel-make-openai "LlamaStash-NoThink"
+            :host "127.0.0.1:12731"
+            :protocol "http"
+            :endpoint "/v1/chat/completions"
+            :stream t
+            :key api-key-fn
+            :request-params '(:chat_template_kwargs (:enable_thinking :json-false))
+            :models '(halogen-qwen3.8-flash-next)))))
+
+(use-package gptel-magit
+  :after (gptel magit)
+  :hook (magit-mode . gptel-magit-install)
+  :config
+  (setq gptel-magit-backend daftemacs/gptel-magit-backend
+        gptel-magit-model 'halogen-qwen3.8-flash-next))
 
 ;;==============================================================================
 ;; mpv
