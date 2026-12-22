@@ -4215,6 +4215,17 @@ loaded yet are advised as soon as they are defined.")
 (use-package gptel
   :demand t
   :config
+  (defun daftemacs/gptel-read-host-from-file (path default)
+    "Read the host string from PATH if readable and non-empty, otherwise return DEFAULT."
+    (let ((file (expand-file-name path)))
+      (if (and (file-readable-p file)
+               (not (file-directory-p file)))
+          (let ((host (with-temp-buffer
+                        (insert-file-contents file)
+                        (string-trim (buffer-string)))))
+            (if (string= host "") default host))
+        default)))
+
   (defun daftemacs/gptel-read-key-from-file (path)
     "Read the API key from the text file at PATH, trimming surrounding whitespace and newlines."
     (let ((file (expand-file-name path)))
@@ -4224,12 +4235,13 @@ loaded yet are advised as soon as they are defined.")
         (insert-file-contents file)
         (string-trim (buffer-string)))))
 
-  (let ((api-key-fn (lambda ()
+  (let ((host (daftemacs/gptel-read-host-from-file "~/.gptel-host" "localhost:12731"))
+        (api-key-fn (lambda ()
                       (daftemacs/gptel-read-key-from-file "~/.daft-llm-api-key"))))
     ;; Default backend for general chat (keep reasoning enabled)
     (setq gptel-backend
           (gptel-make-openai "LlamaStash"
-            :host "127.0.0.1:12731"
+            :host host
             :protocol "http"
             :endpoint "/v1/chat/completions"
             :stream t
@@ -4240,7 +4252,7 @@ loaded yet are advised as soon as they are defined.")
     ;; Dedicated backend for gptel-magit (disable thinking)
     (setq daftemacs/gptel-magit-backend
           (gptel-make-openai "LlamaStash-NoThink"
-            :host "127.0.0.1:12731"
+            :host host
             :protocol "http"
             :endpoint "/v1/chat/completions"
             :stream t
