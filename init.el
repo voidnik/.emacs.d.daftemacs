@@ -3677,6 +3677,7 @@ If optional arg SILENT is non-nil, do not display progress messages."
                                (define-key vterm-mode-map (kbd "M-0") 'treemacs-or-neotree-select-window)
                                (define-key vterm-mode-map (kbd "M-]") 'centaur-tabs-forward)
                                (define-key vterm-mode-map (kbd "C-S-k") 'vterm-clear-all)
+                               (define-key vterm-mode-map (kbd "C-c ESC ESC") 'kill-side-windows)
 
                                (setq-local global-hl-line-mode nil))))
 
@@ -4437,6 +4438,22 @@ loaded yet are advised as soon as they are defined.")
                                       (if (< (window-height window) 3)
                                           (window-resize window 1)))))
 
+(defun kill-side-windows ()
+  (interactive)
+  (treemacs-kill)
+  (neotree-kill)
+  (bufler-sidebar-close)
+  (when (get-buffer-window "*Ilist*")
+    (delete-window (get-buffer-window "*Ilist*")))
+  (when (get-buffer "*lsp-ui-imenu*")
+    (kill-buffer "*lsp-ui-imenu*"))
+  (when (get-buffer minimap-buffer-name)
+    (kill-buffer minimap-buffer-name))
+  (when (get-buffer " *command-log*")
+    (kill-buffer " *command-log*"))
+  (when (multi-vterm-dedicated-exist-p)
+    (multi-vterm-dedicated-close)))
+
 (global-set-key (kbd "C-c u m") 'minimap-mode)
 (global-set-key (kbd "C-c u s") 'open-dedicated-terminal)
 (global-set-key (kbd "C-c u S") 'open-terminal)
@@ -4456,28 +4473,7 @@ loaded yet are advised as soon as they are defined.")
 (global-set-key (kbd "C-c u o") 'stackoverflow-lookup)
 (global-set-key (kbd "C-c u y") 'yeetube-search)
 (global-set-key (kbd "C-c u $") 'stock-tracker-start)
-
-(defun kill-side-windows ()
-  (interactive)
-  (treemacs-kill)
-  (neotree-kill)
-  (bufler-sidebar-close)
-  (when (get-buffer-window "*Ilist*")
-    (delete-window (get-buffer-window "*Ilist*")))
-  (when (get-buffer "*lsp-ui-imenu*")
-    (kill-buffer "*lsp-ui-imenu*"))
-  (when (get-buffer minimap-buffer-name)
-    (kill-buffer minimap-buffer-name))
-  (when (get-buffer " *command-log*")
-    (kill-buffer " *command-log*"))
-  (when (multi-vterm-dedicated-exist-p)
-    (multi-vterm-dedicated-close)))
-
 (global-set-key (kbd "ESC ESC") 'kill-side-windows)
-
-(add-hook 'vterm-mode-hook
-          (lambda ()
-            (local-set-key (kbd "C-c ESC ESC") 'kill-side-windows)))
 
 ;; helpful
 ;; Note that the built-in `describe-function' includes both functions
