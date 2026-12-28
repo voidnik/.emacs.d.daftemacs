@@ -274,7 +274,7 @@
         highlight-indent-guides highlight-indentation howdoyou
         i3wm-config-mode ibuffer-projectile ibuffer-vc imenu-list
         importmagic json-mode json-reformat keyfreq ligature lsp-ivy
-        lsp-pyright lsp-ui magic-latex-buffer magit-popup magit-stats
+        lsp-pyright lsp-ui lua-mode magic-latex-buffer magit-popup magit-stats
         markdown-mode md4rd minibar mixed-pitch multi-vterm
         neato-graph-bar neotree nerd-icons-completion nerd-icons-dired
         nerd-icons-ibuffer nerd-icons-ivy-rich nov nyan-mode
